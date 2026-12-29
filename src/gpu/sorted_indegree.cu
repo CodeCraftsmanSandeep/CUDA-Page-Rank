@@ -1,3 +1,6 @@
+#include "pagerank/config.hpp"
+#include "pagerank/timer.hpp"
+
 #include <iostream>
 #include <vector>
 #include <stdlib.h>
@@ -10,21 +13,8 @@
 #include <thrust/execution_policy.h>
 #include <thrust/binary_search.h>
 
-#define MAX_ITER 1000
-#define DAMPING_FACTOR 0.85
-#define THRESHOLD 1e-6
 
 __device__ int numNodes;
-
-double rtclock()
-{
-    struct timezone Tzp;
-    struct timeval Tp;
-    int stat;
-    stat = gettimeofday (&Tp, &Tzp);
-    if (stat != 0) printf("Error return from gettimeofday: %d",stat);
-    return(Tp.tv_sec + Tp.tv_usec*1.0e-6);
-}
 
 __global__ void pageRankKernel(const int *row_ptr, const int *col_idx, const int* out_degree, const float *old_contribution, float *new_contribution, const int num_nodes) {
     const int v = blockIdx.x * blockDim.x + threadIdx.x;

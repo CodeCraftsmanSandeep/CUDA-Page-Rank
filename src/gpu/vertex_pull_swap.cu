@@ -1,3 +1,6 @@
+#include "pagerank/config.hpp"
+#include "pagerank/timer.hpp"
+
 #include <iostream>
 #include <vector>
 #include <cuda.h>
@@ -5,9 +8,6 @@
 
 using namespace std;
 
-#define MAX_ITER 100  // Maximum number of iterations
-#define DAMPING_FACTOR 0.85
-#define THRESHOLD 1e-6
 
 
 #define gpuErrchk(ans) { gpuAssert((ans), __FILE__, __LINE__); }
@@ -19,17 +19,6 @@ inline void gpuAssert(cudaError_t code, const char *file, int line, bool abort=t
       if (abort) exit(code);
    }
 }
-
-double rtclock()
-{
-    struct timezone Tzp;
-    struct timeval Tp;
-    int stat;
-    stat = gettimeofday (&Tp, &Tzp);
-    if (stat != 0) printf("Error return from gettimeofday: %d",stat);
-    return(Tp.tv_sec + Tp.tv_usec*1.0e-6);
-}
-
 
 __global__ void pageRankKernel(const int *row_ptr, const int *col_idx, const float *rank, float *new_rank, const int num_nodes) {
     const int v = blockIdx.x * blockDim.x + threadIdx.x;
